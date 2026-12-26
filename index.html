@@ -1,83 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ANIMUS PROTOCOL</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        html, body {
-            width: 100%;
-            height: 100%;
-        }
-        body {
-            background: #000;
-            overflow: hidden;
-            font-family: 'Orbitron', 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
-            color: #7dffef;
-        }
-        #game-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-        }
-        #game-container canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANIMUS PROTOCOL</title>
+<link rel="stylesheet" href="css/style.css?v=11">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
-    <div id="game-container"></div>
-
-    <!-- Error capture -->
-    <script>
-    window.__errors = [];
-    window.onerror = function(msg, url, line, col, error) {
-        window.__errors.push({msg:msg, url:url, line:line, col:col, stack: (error && error.stack) || ''});
-        return false;
-    };
-    window.addEventListener('unhandledrejection', function(e) {
-        window.__errors.push({msg: String(e.reason), url: '', line: 0, col: 0, stack: ''});
-    });
-    </script>
-
-    <!-- Three.js libraries -->
-    <script src="assets/three.min.js?v=77"></script>
-    <script src="assets/GLTFLoader.js?v=77"></script>
-    <script src="assets/gsap.min.js?v=77"></script>
-
-    <!-- Post-processing shaders and passes -->
-    <script src="assets/js/shaders/CopyShader.js?v=77"></script>
-    <script src="assets/js/postprocessing/EffectComposer.js?v=77"></script>
-    <script src="assets/js/postprocessing/RenderPass.js?v=77"></script>
-    <script src="assets/js/postprocessing/ShaderPass.js?v=77"></script>
-    <script src="assets/js/shaders/LuminosityHighPassShader.js?v=77"></script>
-    <script src="assets/js/postprocessing/UnrealBloomPass.js?v=77"></script>
-    <script src="assets/js/shaders/FilmShader.js?v=77"></script>
-    <script src="assets/js/postprocessing/FilmPass.js?v=77"></script>
-
-    <!-- Game scripts in dependency order -->
-    <script src="js/constants.js?v=77"></script>
-    <script src="js/noise.js?v=77"></script>
-    <script src="js/sound.js?v=77"></script>
-    <!-- Central preloader: every GLB + texture + master material/Instanced pool loads once at boot -->
-    <script src="js/assets.js?v=77"></script>
-    <script src="js/player.js?v=77"></script>
-    <script src="js/asteroid.js?v=77"></script>
-    <script src="js/loot.js?v=77"></script>
-    <script src="js/level.js?v=77"></script>
-    <script src="js/hud.js?v=77"></script>
-    <script src="js/main.js?v=77"></script>
+<canvas id="view"></canvas>
+<div id="hud"></div>
+<!-- the title lettering, drawn as shapes: no font to load, identical on every device. Shared by the loading screen and the menu -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="t-animus" d="M349 412H631L490 121ZM354 0H626L965 700H771L691 536H289L209 700H15ZM1061 0H1181L1236 53L1673 474V0H1848V700H1729L1673 647L1236 226V700H1061ZM2184 700H2009V0H2184ZM2344 700V0H2538L2819 579L3100 0H3294V700H3119V361L2955 700H2683L2519 361V700ZM4234 0V484Q4234 574 4171 637Q4108 700 4019 700H3663Q3573 700 3510 637Q3447 574 3447 484V0H3622V472Q3622 515 3652.5 545.5Q3683 576 3726 576H3956Q3999 576 4029 545.5Q4059 515 4059 472V0ZM4366 237V175Q4366 103 4417.5 51.5Q4469 0 4541 0H5153V124H4593Q4571 124 4556 139.5Q4541 155 4541 176V236Q4541 258 4556 273Q4571 288 4593 288H4979Q5051 288 5102 339.5Q5153 391 5153 463V525Q5153 598 5102 649Q5051 700 4979 700H4366V576H4927Q4948 576 4963 561Q4978 546 4978 524V464Q4978 442 4963 427Q4948 412 4927 412H4541Q4469 412 4417.5 360.5Q4366 309 4366 237Z"/><path id="t-protocol" d="M641 124H255V288H641Q662 288 677 273Q692 258 692 236V176Q692 155 677 139.5Q662 124 641 124ZM80 700V0H692Q765 0 816 51.5Q867 103 867 175V237Q867 309 816 360.5Q765 412 692 412H255V700ZM1547 124H1161V288H1547Q1568 288 1583 273Q1598 258 1598 236V176Q1598 155 1583 139.5Q1568 124 1547 124ZM986 700V0H1598Q1671 0 1722 51.5Q1773 103 1774 175V205Q1773 248 1752.5 287Q1732 326 1695 350Q1732 374 1752.5 412.5Q1773 451 1774 494V700H1598V464Q1598 442 1583 427Q1568 412 1547 412H1161V700ZM2480 0Q2569 0 2632 63Q2695 126 2695 216V484Q2695 543 2666.5 592.5Q2638 642 2588 671Q2538 700 2480 700H2124Q2034 700 1971 637Q1908 574 1908 484V216Q1908 126 1971 63Q2034 0 2124 0ZM2520 472L2521 228Q2520 185 2490 154.5Q2460 124 2417 124H2187Q2144 124 2113.5 154.5Q2083 185 2083 228V472Q2083 500 2097 524Q2111 548 2135 562Q2159 576 2187 576H2417Q2460 576 2490 545.5Q2520 515 2520 472ZM2772 0H3560V124H3253V700H3078V124H2772ZM4208 0Q4297 0 4360 63Q4423 126 4423 216V484Q4423 543 4394.5 592.5Q4366 642 4316 671Q4266 700 4208 700H3852Q3762 700 3699 637Q3636 574 3636 484V216Q3636 126 3699 63Q3762 0 3852 0ZM4248 472L4249 228Q4248 185 4218 154.5Q4188 124 4145 124H3915Q3872 124 3841.5 154.5Q3811 185 3811 228V472Q3811 500 3825 524Q3839 548 3863 562Q3887 576 3915 576H4145Q4188 576 4218 545.5Q4248 515 4248 472ZM5321 700H5126H4770Q4680 700 4617 637Q4554 574 4554 484V216Q4554 126 4617 63Q4680 0 4770 0H5321V124H4833Q4790 124 4759.5 154.5Q4729 185 4729 228V472Q4729 515 4759.5 545.5Q4790 576 4833 576H5321ZM5986 0Q6075 0 6138 63Q6201 126 6201 216V484Q6201 543 6172.5 592.5Q6144 642 6094 671Q6044 700 5986 700H5630Q5540 700 5477 637Q5414 574 5414 484V216Q5414 126 5477 63Q5540 0 5630 0ZM6026 472L6027 228Q6026 185 5996 154.5Q5966 124 5923 124H5693Q5650 124 5619.5 154.5Q5589 185 5589 228V472Q5589 500 5603 524Q5617 548 5641 562Q5665 576 5693 576H5923Q5966 576 5996 545.5Q6026 515 6026 472ZM6347 700V0H6522V576H6959V700Z"/></defs></svg>
+<div id="boot"><div class="b-in"><div class="b-k">BRAINDANCE STUDIO</div><svg class="b-t" viewBox="15 0 12510 700" role="img" aria-label="ANIMUS PROTOCOL"><use href="#t-animus"/><use href="#t-protocol" x="5566"/></svg><div class="b-bar"><i></i></div><div class="b-s">Loading</div></div></div>
+<noscript>ANIMUS PROTOCOL needs JavaScript and WebGL 2.</noscript>
+<script type="module" src="js/main.js?v=18"></script>
 </body>
 </html>
